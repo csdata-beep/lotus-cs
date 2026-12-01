@@ -502,7 +502,7 @@ function M(){const by=k=>CASES.filter(c=>c.stage===k);const pick=by('PICKUP');co
   const inRep=CASES.filter(c=>c.stage==='WAIT'||c.stage==='REPAIR');
   return {pick,today:pick.filter(c=>c.pickupD&&dayDiff(t,c.pickupD)===0),tom:pick.filter(c=>c.pickupD&&dayDiff(t,c.pickupD)===1),late:pick.filter(c=>c.pickupD&&dayDiff(t,c.pickupD)<0),
     recv:by('RECV'),wait:by('WAIT'),rep:by('REPAIR'),inRep,repLate:inRep.filter(c=>repAge(c)>B.late),back:by('BACK'),ready:by('READY'),
-    docTodo:CASES.filter(c=>c.docSt==='rejected'||(c.docReq&&c.doneD&&['BACK','READY','OUT'].includes(c.stage)&&c.docSt==='none')),docIssued:CASES.filter(c=>c.docReq&&c.docSt==='issued'),
+    docTodo:CASES.filter(c=>c.docSt==='rejected'||c.docSt==='backlog'||(c.docReq&&c.doneD&&['BACK','READY','OUT'].includes(c.stage)&&c.docSt==='none')),docIssued:CASES.filter(c=>c.docReq&&c.docSt==='issued'),
     docPend:CASES.filter(c=>c.docReq&&c.doneD&&['BACK','READY','OUT'].includes(c.stage)&&c.docSt!=='sent')};}
 function badge(k,m){return ({deliv:DELIV.filter(x=>x.deliv===dkey(T0())&&!x.shipped).length,inb:m.today.length,send:m.recv.length,back:m.back.length,wait:m.wait.length,repair:m.repLate.length,doc:k==='doc'?(sideOn('QC')?m.docTodo.length:0)+(sideOn('CS')?m.docIssued.length:0):0})[k]||0;}
 /* ---------- โครงหน้า ---------- */
@@ -525,7 +525,7 @@ function closeSheet(){const e=$('#sheet');if(e)e.remove();}
 function go(k){if(!pagesAllowed().some(p=>p[0]===k))k=pagesAllowed()[0][0];VIEW=k;try{sessionStorage.setItem('fac_view',k);}catch(e){}render();window.scrollTo(0,0);}
 function render(){if(!B)return;renderShell();const f={deliv:vDeliv,dcs:vDashCS,dqc:vDashQC,inb:vInb,send:vSend,back:vBack,wait:vWait,repair:vRepair,doc:vDoc,hdr:vHdr,all:vAll,flow:vFlow}[VIEW];$('#view').innerHTML=f();}
 const pill=c=>{const s=ST(c.stage);return `<span class="pill ${s.cls}">${s.t}</span>`};
-const docPill=c=>c.docSt==='rejected'?'<span class="pill p-bad" title="'+esc(c.docRej||'')+'">เอกสารถูกรีเจ็ค · รอออกใหม่</span>':!c.docReq?'':c.docSt==='sent'?'<span class="pill p-docok">ส่งเอกสารแล้ว</span>':c.docSt==='issued'?'<span class="pill p-doc">เอกสารรอส่งลูกค้า</span>':'<span class="pill p-doc">ลูกค้าขอเอกสาร</span>';
+const docPill=c=>c.docSt==='backlog'?'<span class="pill p-doc" title="'+esc(c.docRej||'')+'">ขอเอกสารย้อนหลัง</span>':c.docSt==='rejected'?'<span class="pill p-bad" title="'+esc(c.docRej||'')+'">เอกสารถูกรีเจ็ค · รอออกใหม่</span>':!c.docReq?'':c.docSt==='sent'?'<span class="pill p-docok">ส่งเอกสารแล้ว</span>':c.docSt==='issued'?'<span class="pill p-doc">เอกสารรอส่งลูกค้า</span>':'<span class="pill p-doc">ลูกค้าขอเอกสาร</span>';
 const rwPill=c=>c.rework?`<span class="pill p-bad">ซ่อมซ้ำ ×${c.rework}</span>`:'';
 const head=(t,p,extra)=>`<div class="ph"><div><h2>${t}</h2><p>${p}</p></div><span class="sp"></span>${extra||''}<button class="btn g sm" onclick="reload(true)">รีเฟรช</button></div>`;
 const prod=c=>[c.brand,c.model,c.size].filter(Boolean).join(' ');
@@ -642,12 +642,12 @@ function vRepair(){const m=M();const l=m.rep.slice().sort((a,b)=>a.sentD-b.sentD
   return head('ที่นอนซ่อม','กำลังซ่อม เรียงจากค้างนานสุด · ซ่อมเสร็จแล้วตรวจ QC ในขั้นเดียว · ไม่ผ่านจะนับซ่อมซ้ำ')+
   section('กำลังซ่อม',l.length,'หลัง',l,c=>rowCase(c,`<span class="pill ${repAge(c)>B.late?'p-bad':'p-done'}">${repAge(c)} วัน</span><button class="btn sm" ${dis('QC')} onclick="actFinish('${esc(c.key)}')">ซ่อมเสร็จ · ตรวจ QC</button>`),'ไม่มีที่นอนกำลังซ่อม')+
   `<div class="note">นับวันจาก "วันที่ส่งซ่อม" · เกิน ${B.late} วันขึ้นสีแดงและแจ้งเตือนในภาพรวม QC</div>`;}
-function vDoc(){const m=M();const waitQC=CASES.filter(c=>c.docReq&&!c.doneD&&c.docSt!=='rejected');const sent=CASES.filter(c=>c.docReq&&c.docSt==='sent');const t=T0();
+function vDoc(){const m=M();const waitQC=CASES.filter(c=>c.docReq&&!c.doneD&&c.docSt!=='rejected'&&c.docSt!=='backlog');const sent=CASES.filter(c=>c.docReq&&c.docSt==='sent');const t=T0();
   const rj=c=>docAdm()?`<button class="btn sm g" onclick="docRejectDlg(['${esc(c.key)}'])">รีเจ็ค</button>`:'';
-  const todo=c=>c.docSt==='rejected'?`<span class="pill p-bad" title="${esc(c.docRej||'')}">รีเจ็ค: ${esc((c.docRej||'').slice(0,40))}</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารใหม่</button>`
+  const todo=c=>c.docSt==='backlog'?`<span class="pill p-doc" title="${esc(c.docRej||'')}">ขอย้อนหลัง</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ</button>`:c.docSt==='rejected'?`<span class="pill p-bad" title="${esc(c.docRej||'')}">รีเจ็ค: ${esc((c.docRej||'').slice(0,40))}</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารใหม่</button>`
     :`<span class="pill p-done">ตรวจผ่าน ${dayDiff(c.doneD,t)} วันก่อน</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ</button>`;
   return head('รอเอกสารการตรวจสอบ','ลูกค้าที่ขอเอกสารผลตรวจ · QC ออกเอกสาร → CS โรงงานส่งให้ลูกค้า')+
-  section('QC ต้องออกเอกสาร',m.docTodo.length,'ฉบับ',m.docTodo.slice().sort((a,b)=>(b.docSt==='rejected')-(a.docSt==='rejected')),c=>rowCase(c,todo(c)),'ไม่มีเอกสารค้างออก',m.docTodo.length?'var(--warn)':'')+
+  section('QC ต้องออกเอกสาร',m.docTodo.length,'ฉบับ',m.docTodo.slice().sort((a,b)=>(b.docSt!=='none')-(a.docSt!=='none')),c=>rowCase(c,todo(c)),'ไม่มีเอกสารค้างออก',m.docTodo.length?'var(--warn)':'')+
   section('ออกแล้ว · รอ CS ส่งลูกค้า',m.docIssued.length,'ฉบับ',m.docIssued,c=>rowCase(c,`<button class="btn sm g" ${dis('CS')} onclick="actDocSend('${esc(c.key)}')">บันทึกว่าส่งลูกค้าแล้ว</button>${rj(c)}`),'-')+
   section('ลูกค้าขอไว้ · ยังซ่อมไม่เสร็จ',waitQC.length,'ราย',waitQC,c=>rowCase(c,pill(c)),'-')+
   section('ส่งแล้ว',sent.length,'ฉบับ',sent,c=>rowCase(c,'<span class="pill p-docok">ส่งแล้ว</span>'+rj(c)),'-')+
@@ -660,7 +660,22 @@ function docRejPanel(){const R=DRJ.rows,n=Object.keys(DRJ.sel).length;
    <div class="note" style="margin:4px 0 10px">ค้นเอกสารที่ออกแล้วตามช่วง "วันที่ออกเอกสาร" (รวมเคสที่ส่งคืนลูกค้าไปแล้ว) → เลือกเคส → รีเจ็คพร้อมเหตุผล · เคสจะกลับไปที่ "QC ต้องออกเอกสาร" · ไฟล์ PDF เดิมติดป้าย [ยกเลิกแล้ว] และเก็บเป็นประวัติ</div>
    <div class="drj-f"><label>ตั้งแต่ <input type="date" id="drjF" value="${esc(DRJ.from)}"></label><label>ถึง <input type="date" id="drjT" value="${esc(DRJ.to)}"></label>
     <button class="btn sm" onclick="docRejLoad()">${DRJ.busy?'กำลังค้น…':'แสดงรายการ'}</button>${R&&R.length?`<button class="btn sm g" onclick="docRejAll()">${n===R.length?'ยกเลิกเลือกทั้งหมด':'เลือกทั้งหมด'}</button><button class="btn sm bad" ${n?'':'disabled'} onclick="docRejectDlg(Object.keys(DRJ.sel))">รีเจ็คที่เลือก (${n})</button>`:''}</div>
-   ${R?(R.length?`<div class="drj-l">${R.map(r=>`<label class="drj-r"><input type="checkbox" ${DRJ.sel[r.key]?'checked':''} onchange="docRejTick('${esc(r.key)}',this.checked)"><span><b>${esc(r.svo)}</b> · ${esc(r.name)}<span class="note"> · ${esc(r.prod)}</span></span><span class="note">ออก ${esc(r.at||'-')}${r.rev>1?' · ฉบับที่ '+r.rev:''}${r.by?' · '+esc(r.by):''}</span><span class="pill ${r.st==='sent'?'p-docok':'p-doc'}">${r.st==='sent'?'ส่งแล้ว':'รอส่ง'}</span></label>`).join('')}</div>`:'<div class="note">ไม่พบเอกสารในช่วงนี้</div>'):''}</div>`;}
+   ${R?(R.length?`<div class="drj-l">${R.map(r=>`<label class="drj-r"><input type="checkbox" ${DRJ.sel[r.key]?'checked':''} onchange="docRejTick('${esc(r.key)}',this.checked)"><span><b>${esc(r.svo)}</b> · ${esc(r.name)}<span class="note"> · ${esc(r.prod)}</span></span><span class="note">ออก ${esc(r.at||'-')}${r.rev>1?' · ฉบับที่ '+r.rev:''}${r.by?' · '+esc(r.by):''}</span><span class="pill ${r.st==='sent'?'p-docok':'p-doc'}">${r.st==='sent'?'ส่งแล้ว':'รอส่ง'}</span></label>`).join('')}</div>`:'<div class="note">ไม่พบเอกสารในช่วงนี้</div>'):''}</div>
+  <div class="card day"><div class="dayh"><h3>ขอเอกสารย้อนหลัง <span class="pill p-bad">ADMIN</span></h3></div>
+   <div class="note" style="margin:4px 0 10px">สำหรับเคสที่ส่งคืนลูกค้าไปแล้ว หรือไม่เคยผ่านเว็บโรงงาน แต่ลูกค้าขอเอกสารผลตรวจ · วางรายการเลขที่ SVO บรรทัดละ 1 เคส (มีชื่อลูกค้าต่อท้ายได้) → เคสจะขึ้นที่ "QC ต้องออกเอกสาร" ให้ QC ออกเอกสารได้ทันที</div>
+   <textarea id="dbl" rows="6" style="width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit" placeholder="SVO2609-0041 กนกวรรณ
+SVO2610-0035 จิรสิน">${esc(DBL.text)}</textarea>
+   <div class="drj-f" style="margin-top:8px"><input id="dbln" placeholder="หมายเหตุ (ไม่บังคับ) เช่น ลูกค้าตามเอกสารหลังส่งสินค้า" style="flex:1;min-width:220px" value="${esc(DBL.note)}"><button class="btn sm" onclick="docBacklog()">${DBL.busy?'กำลังสร้าง…':'สร้างคำขอเอกสาร'}</button></div>
+   ${DBL.res?`<div class="note" style="margin-top:8px">${DBL.res}</div>`:''}</div>`;}
+let DBL={text:'',note:'',busy:false,res:''};
+async function docBacklog(){if(DBL.busy)return;DBL.text=$('#dbl').value;DBL.note=$('#dbln').value;if(!DBL.text.trim())return toast('วางรายการเลขที่ SVO ก่อน');
+  DBL.busy=true;DBL.res='';render();
+  try{const r=await call('facDocBacklog',DBL.text,DBL.note);
+    DBL.res=`<b style="color:var(--ok)">สร้างคำขอแล้ว ${r.done.length} เคส</b>${r.done.length?' · '+esc(r.done.join(', ')):''}`+
+      (r.skipped.length?`<br><b style="color:var(--warn)">ข้าม ${r.skipped.length} เคส</b> · `+r.skipped.map(x=>esc(x.key+' ('+x.why+')')).join(', '):'')+
+      (r.missing.length?`<br><b style="color:var(--bad)">ไม่พบในระบบ ${r.missing.length} เคส</b> · `+esc(r.missing.join(', ')):'');
+    if(r.done.length)DBL.text='';toast('สร้างคำขอเอกสารย้อนหลัง '+r.done.length+' เคส · รอ QC ออกเอกสาร');await reload();}
+  catch(e){DBL.res='<span style="color:var(--bad)">'+esc(e.message)+'</span>';}finally{DBL.busy=false;if(VIEW==='doc')render();}}
 function docRejLoad(){DRJ.from=($('#drjF')||{}).value||'';DRJ.to=($('#drjT')||{}).value||'';DRJ.busy=true;render();
   call('facDocList',DRJ.from,DRJ.to).then(r=>{DRJ.rows=r.rows;DRJ.total=r.total;DRJ.sel={};}).catch(e=>toast(e.message)).finally(()=>{DRJ.busy=false;if(VIEW==='doc')render();});}
 function docRejTick(k,on){if(on)DRJ.sel[k]=1;else delete DRJ.sel[k];if(VIEW==='doc')render();}
@@ -716,6 +731,7 @@ function renderDrawer(){const old=$('.ov');if(old)old.remove();if(!OPEN)return;
   const PR={PICKUP:['CS','actRecv','รับที่นอนเรียบร้อย'],RECV:['CS','actSend','ส่งซ่อม'],WAIT:['QC','actStart','รับเข้าซ่อม'],REPAIR:['QC','actFinish','ซ่อมเสร็จ · ตรวจ QC'],BACK:['CS','actBack','รับกลับเรียบร้อย']}[c.stage];
   const prim=PR&&P[PR[0]].see?`<button class="btn" ${dis(PR[0])} onclick="${PR[1]}('${esc(c.key)}')">${PR[2]}</button>`:'';
   const act=[];
+  if(c.docSt==='backlog'&&sideOn('QC'))act.push(`<button class="btn g" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ (ย้อนหลัง)</button>`);
   if(c.docSt==='rejected'&&sideOn('QC'))act.push(`<button class="btn g" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารใหม่ (แทนฉบับที่รีเจ็ค)</button>`);
   if((c.docSt==='issued'||c.docSt==='sent')&&docAdm())act.push(`<button class="btn g" onclick="docRejectDlg(['${esc(c.key)}'])">รีเจ็คเอกสาร</button>`);
   if(c.docReq&&c.doneD&&c.docSt==='none'&&sideOn('QC'))act.push(`<button class="btn g" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ</button>`);
@@ -733,7 +749,7 @@ function renderDrawer(){const old=$('.ov');if(old)old.remove();if(!OPEN)return;
     <div><small>วันนัดเก็บสินค้า</small>${fd(c.pickupD)}</div><div><small>รับเข้าโรงงาน</small>${fdt(c.recvD)}${ex.cond?'<br><span class="note">'+esc(ex.cond)+(ex.recvNote?' · '+esc(ex.recvNote):'')+'</span>':''}</div>
     <div><small>ส่งซ่อม (CS)</small>${fd(c.sentD)}${ex.symptom?'<br><span class="note">'+esc(ex.symptom)+'</span>':''}</div><div><small>QC รับเข้าซ่อม</small>${c.startD?fd(c.startD)+' · '+esc(c.line):'-'}${ex.eval?'<br><span class="note">'+esc(ex.eval)+'</span>':''}</div>
     <div><small>ซ่อมเสร็จ / ผล QC</small>${c.doneD?'ผ่าน · '+fd(c.doneD)+(ex.qcBy?' · '+esc(ex.qcBy):''):'-'}${ex.fix?'<br><span class="note">'+esc(ex.fix)+'</span>':''}</div><div><small>CS รับกลับ</small>${fdt(c.backD)}</div>
-    <div><small>เอกสารผลตรวจ</small>${c.docReq?({none:'ลูกค้าขอ · ยังไม่ออก',issued:'ออกแล้ว · รอส่งลูกค้า',sent:'ส่งลูกค้าแล้ว'+(ex.docChannel?' ทาง '+esc(ex.docChannel):''),rejected:'<b style="color:var(--bad)">ถูกรีเจ็ค · รอ QC ออกใหม่</b>'+(c.docRej?'<br><span class="note">'+esc(c.docRej)+'</span>':'')}[c.docSt])+(c.docRev>1&&c.docSt!=='rejected'?' · ฉบับที่ '+c.docRev:''):'ลูกค้าไม่ได้ขอ'}</div><div><small>ซ่อมซ้ำ</small>${c.rework?c.rework+' ครั้ง'+(ex.failWhy?'<br><span class="note">'+esc(ex.failWhy)+'</span>':''):'-'}</div></div>
+    <div><small>เอกสารผลตรวจ</small>${c.docReq?({none:'ลูกค้าขอ · ยังไม่ออก',issued:'ออกแล้ว · รอส่งลูกค้า',sent:'ส่งลูกค้าแล้ว'+(ex.docChannel?' ทาง '+esc(ex.docChannel):''),backlog:'<b style="color:var(--warn)">ขอเอกสารย้อนหลัง · รอ QC ออก</b>'+(c.docRej?'<br><span class="note">'+esc(c.docRej)+'</span>':''),rejected:'<b style="color:var(--bad)">ถูกรีเจ็ค · รอ QC ออกใหม่</b>'+(c.docRej?'<br><span class="note">'+esc(c.docRej)+'</span>':'')}[c.docSt])+(c.docRev>1&&c.docSt!=='rejected'?' · ฉบับที่ '+c.docRev:''):'ลูกค้าไม่ได้ขอ'}</div><div><small>ซ่อมซ้ำ</small>${c.rework?c.rework+' ครั้ง'+(ex.failWhy?'<br><span class="note">'+esc(ex.failWhy)+'</span>':''):'-'}</div></div>
    <div class="acts-top" style="display:flex;gap:8px;flex-wrap:wrap">${prim?`<span class="only-desk" style="display:contents">${prim}</span>`:''}${act.join('')}${photoBtn?`<span class="only-desk" style="display:contents">${photoBtn}</span>`:''}</div>
    <div class="card"><h3>รูปและไฟล์</h3>${DET?`<div class="gtabs">${tabs}</div><div class="gal">${gl.length?gl.map(p=>{const k=files.indexOf(p);return `<button type="button" onclick="viewFile(${k})"><span class="th" data-k="${k}">${p.mime==='application/pdf'?'<span class="doc">PDF</span>':'<span class="ph0">…</span>'}</span><span class="cap">${esc(p.cap||p.name)}${p.t?' · '+fd(pd(p.t)):''}</span></button>`}).join(''):'<div class="empty" style="grid-column:1/-1">ยังไม่มีรูปในขั้นนี้</div>'}</div>`:'<div class="note">กำลังโหลด…</div>'}</div>
    <div class="card"><h3>ประวัติการทำรายการ</h3><div class="log">${DET?((DET.log||[]).slice().reverse().map(l=>`<div><time>${fdt(pd(l.t))}</time><span>${esc(l.x)}<br><span class="by">${esc(l.by)}</span></span></div>`).join('')||'<div class="note">ยังไม่มี</div>'):'<div class="note">กำลังโหลด…</div>'}</div></div>${adm}`;
@@ -888,7 +904,7 @@ async function actDocIssue(key){const c=caseByKey(key);closeModal();
       tests:sv.tests||[{k:'firm',name:'Firmness (level)',i:'',r:''},{k:'height',name:'Height (Inch)',i:'',r:''},{k:'app',name:'Appearance',i:'Normal',r:'Normal'}],
       a:sv.a||[d.user||'','','',''],hdr:sv.hdr||'auto',g:sv.g!==false,failOk:false,
       ph:d.photos.map((p,j)=>({fid:p.fid,cap:p.cap,stage:p.stage,on:sv.ph?sv.ph.indexOf(p.fid)>=0:false,th:'',full:''}))};
-    if(!sv.ph){const q=IR.ph.filter(p=>p.stage==='QC'),r=IR.ph.filter(p=>p.stage!=='QC');q.concat(r).slice(0,4).forEach(p=>p.on=true);}
+    if(!sv.ph){const q=IR.ph.filter(p=>p.stage==='QC'),r=IR.ph.filter(p=>p.stage==='REPAIR');q.concat(r).slice(0,4).forEach(p=>p.on=true);}
     IR.hdrImg={};IR.hdrAuto='';if(IR.hdr.indexOf('c:')===0&&(d.hdrs||[]).indexOf(IR.hdr.slice(2))<0)IR.hdr='auto';
     IR.hdrP=Promise.all([call('facHdrImg',d.brand,false).then(r=>{if(IR&&IR.key===key){IR.hdrAuto=r&&r.b64?'data:'+r.mime+';base64,'+r.b64:'';}}).catch(()=>{}),irHdrLoad(IR.hdr)]).then(()=>{if(IR&&IR.key===key)irRender();});
     irForm();irRender();$('#irdl').disabled=false;$('#irok').disabled=false;irThumbs();
@@ -898,7 +914,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#irv')&&!$('.md'
 
 function irForm(){const d=IR.d;
   const s1=irSec1();
-  $('#irf').innerHTML=`${d.rejWhy?`<div class="err" style="margin-bottom:8px">เอกสารฉบับที่ ${d.rev-1} ถูกรีเจ็ค: ${esc(d.rejWhy)} · ตรวจข้อมูลให้ครบแล้วออกฉบับที่ ${d.rev}</div>`:''}${d.saved?'<div class="note" style="margin-bottom:8px">เคยออกเอกสารนี้แล้ว · โหลดข้อมูลเดิมมาให้แก้ไข</div>':''}
+  $('#irf').innerHTML=`${d.backlog?`<div class="note" style="margin-bottom:8px;background:var(--warn-soft);color:var(--warn);padding:8px 10px;border-radius:10px">ออกเอกสารย้อนหลัง: ${esc(d.backlog)} · ข้อมูลงานซ่อมอาจไม่ครบ ตรวจ/กรอกส่วนที่ 2-3 ให้ครบ และเลือกรูปให้ถูกต้อง</div>`:''}${d.rejWhy?`<div class="err" style="margin-bottom:8px">เอกสารฉบับที่ ${d.rev-1} ถูกรีเจ็ค: ${esc(d.rejWhy)} · ตรวจข้อมูลให้ครบแล้วออกฉบับที่ ${d.rev}</div>`:''}${d.saved?'<div class="note" style="margin-bottom:8px">เคยออกเอกสารนี้แล้ว · โหลดข้อมูลเดิมมาให้แก้ไข</div>':''}
   <fieldset><legend>ส่วนที่ 1 · ข้อมูลเคลม <span class="irtag a">ดึงจาก SVO</span></legend><div class="irkv" id="irkv">${irKv(s1)}</div>
    <div class="irg2"><div class="fld"><label>Product type (EN)</label><input data-s="type" value="${esc(IR.type)}"></div><div class="fld"><label>Warranty (ปี)</label><input type="number" data-s="wy" value="${esc(IR.wy)}"></div></div>
    <div class="fld"><label>Reported Issue (EN) <span class="note">· จาก "${esc(d.issue||'-')}"</span></label><input data-s="issue" value="${esc(IR.issue)}"></div></fieldset>
