@@ -504,7 +504,7 @@ function M(){const by=k=>CASES.filter(c=>c.stage===k);const pick=by('PICKUP');co
     recv:by('RECV'),wait:by('WAIT'),rep:by('REPAIR'),inRep,repLate:inRep.filter(c=>repAge(c)>B.late),back:by('BACK'),ready:by('READY'),
     docTodo:CASES.filter(c=>c.docSt==='rejected'||c.docSt==='backlog'||(c.docReq&&c.doneD&&['BACK','READY','OUT'].includes(c.stage)&&c.docSt==='none')),docIssued:CASES.filter(c=>c.docReq&&c.docSt==='issued'),
     docPend:CASES.filter(c=>c.docReq&&c.doneD&&['BACK','READY','OUT'].includes(c.stage)&&c.docSt!=='sent')};}
-function badge(k,m){return ({deliv:DELIV.filter(x=>x.deliv===dkey(T0())&&!x.shipped).length,inb:m.today.length,send:m.recv.length,back:m.back.length,wait:m.wait.length,repair:m.repLate.length,doc:k==='doc'?(sideOn('QC')?m.docTodo.length:0)+(sideOn('CS')?m.docIssued.length:0):0})[k]||0;}
+function badge(k,m){return ({deliv:DELIV.filter(x=>x.deliv===dkey(T0())&&!x.shipped).length,inb:m.today.length,send:m.recv.length,back:m.back.length,wait:m.wait.length,repair:m.rep.filter(c=>repAge(c)>B.late).length,doc:k==='doc'?(sideOn('QC')?m.docTodo.length:0)+(sideOn('CS')?m.docIssued.length:0):0})[k]||0;}
 /* ---------- โครงหน้า ---------- */
 function renderShell(){const m=M();
   $('#who').textContent=B.user.display+' · '+B.user.role;
@@ -575,7 +575,7 @@ function qcRow(k,m,t){const f=a=>a.filter(c=>pcat(c)===k);
   return `<div class="qcrow"><div class="qcrh"><span class="qcdot" style="background:${PCAT_IC[k]}"></span><h3>${k}</h3><span class="note">${wait.length+rep.length} หลังอยู่ในงานซ่อม</span></div><div class="tiles">
     ${tile(wait.length?'warn':'','wait',k+'รอซ่อม',wait.length,'หลัง','CS ส่งมาแล้ว รอรับเข้าซ่อม')}
     ${tile('info','repair','กำลังซ่อม',rep.length,'หลัง','แยกตามไลน์ซ่อมด้านล่าง')}
-    ${tile(late.length?'bad':'','repair','ค้างซ่อมเกิน '+B.late+' วัน',late.length,'หลัง','นับจากวันที่ส่งซ่อม')}
+    ${tile(late.length?'bad':'',late.some(c=>c.stage==='REPAIR')||!late.length?'repair':'wait','ค้างซ่อมเกิน '+B.late+' วัน',late.length,'หลัง',`รอซ่อม ${late.filter(c=>c.stage==='WAIT').length} · กำลังซ่อม ${late.filter(c=>c.stage==='REPAIR').length}`)}
     ${tile(rw.length?'bad':'','repair','ซ่อมซ้ำ (ตรวจไม่ผ่าน)',rw.length,'หลัง','กำลังแก้ไขรอบใหม่')}
     ${tile('ok','repair','ตรวจผ่าน 7 วันล่าสุด',pass7.length,'หลัง','ส่งคืน CS โรงงานแล้ว')}
     ${tile(doc.length?'warn':'','doc','รอออกเอกสารตรวจสอบ',doc.length,'ฉบับ','ลูกค้าขอเอกสารผลตรวจ')}
@@ -635,8 +635,8 @@ function actShip(key){const x=DELIV.find(z=>z.key===key);if(!x)return;
   modal('ส่งที่นอนออกจากโรงงาน · '+esc(x.svo),`<div class="note">${esc(x.name)} · ${esc(x.product)} · นัดส่ง ${fd(pd(x.deliv))}</div><div class="fld"><label>หมายเหตุ (เช่น ทะเบียนรถ / ชื่อคนขับ)</label><input id="shn"></div>`,
   'ยืนยันส่งออก',async()=>{await call('facAction',key,'ship',{note:$('#shn').value});toast(x.svo+' บันทึกส่งออกแล้ว');await reload();},'ok');}
 /* ---------- QC ---------- */
-function vWait(){const m=M();
-  return head('ที่นอนรอซ่อม','ที่นอนที่ CS โรงงานส่งมาแล้ว · กดรับเข้าซ่อมและเลือกไลน์ซ่อม')+
+function vWait(){const m=M();const lw=m.wait.filter(c=>repAge(c)>B.late).length;
+  return head('ที่นอนรอซ่อม','ที่นอนที่ CS โรงงานส่งมาแล้ว · กดรับเข้าซ่อมและเลือกไลน์ซ่อม',lw?`<span class="pill p-bad">ส่งมาเกิน ${B.late} วัน ${lw} หลัง</span>`:'')+
   section('รอรับเข้าซ่อม',m.wait.length,'หลัง',m.wait.slice().sort((a,b)=>a.sentD-b.sentD),c=>rowCase(c,`<span class="pill ${repAge(c)>B.late?'p-bad':'p-done'}">ส่งมา ${repAge(c)} วัน</span><button class="btn sm" ${dis('QC')} onclick="actStart('${esc(c.key)}')">รับเข้าซ่อม</button>`),'ไม่มีที่นอนรอซ่อม');}
 function vRepair(){const m=M();const l=m.rep.slice().sort((a,b)=>a.sentD-b.sentD);
   return head('ที่นอนซ่อม','กำลังซ่อม เรียงจากค้างนานสุด · ซ่อมเสร็จแล้วตรวจ QC ในขั้นเดียว · ไม่ผ่านจะนับซ่อมซ้ำ')+
