@@ -316,6 +316,70 @@ body.app.sbmin nav#nav a.sbx span{display:none}
 .falerts button.zero{opacity:.55}
 @media(max-width:900px){.fpipe{grid-template-columns:repeat(2,minmax(0,1fr))}.fpipe button::after{display:none}.fsteps{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:10px}.fstep:nth-child(4)::before{display:none}}
 @media print{.facp{break-inside:avoid}.facgo2{display:none}}
+/* ===== มือถือ (จอแคบกว่า 900px) · คอมพิวเตอร์ไม่เปลี่ยน ===== */
+#bnav{display:none}
+body.app nav#nav .sbme{display:none}
+@media(max-width:900px){
+  html,body.app{overflow-x:clip}
+  body.app{padding-bottom:calc(70px + env(safe-area-inset-bottom))}
+  .trend{gap:3px}.trend div{min-width:0;font-size:9.5px;overflow:hidden}
+  body.app header #sbBtn,body.app header .user,body.app header>button.btn{display:none}
+  body.app header{padding:10px 16px;min-height:52px}
+  body.app header h1{font-size:17px}
+  #bnav{display:grid;position:fixed;left:0;right:0;bottom:0;z-index:15;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom);box-shadow:0 -4px 16px rgba(12,32,52,.06)}
+  #bnav button{border:0;background:none;font:inherit;font-size:11.5px;color:#5b6673;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:62px;padding:0 2px;cursor:pointer;min-width:0}
+  #bnav button span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #bnav button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+  #bnav button.on{color:var(--pri);font-weight:700}
+  body.app nav#nav,body.app.sbmin nav#nav{top:0!important;bottom:calc(62px + env(safe-area-inset-bottom));z-index:14;width:min(300px,86vw);padding-top:12px}
+  body.app.sbopen #sbBack{top:0;bottom:calc(62px + env(safe-area-inset-bottom));z-index:13}
+  body.app nav#nav .sbme{display:flex;flex-wrap:wrap;align-items:center;gap:2px 10px;margin:0 2px 8px;padding:12px;border-radius:14px;background:rgba(225,224,204,.08);color:#E1E0CC}
+  body.app nav#nav .sbme b{flex:1 1 100%;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  body.app nav#nav .sbme span{flex:1;font-size:12px;opacity:.7}
+  body.app nav#nav .sbme button{flex:none;width:auto;margin:0;padding:6px 12px;border-radius:99px;border:1px solid rgba(225,224,204,.45);background:none;color:#E1E0CC;font-size:13px;justify-content:center}
+  body.app nav#nav button{padding:11px 12px;font-size:15px}
+  main{padding:12px 12px 20px}
+  input,select,textarea{font-size:16px}
+  .toolbar{gap:8px}
+  .toolbar .q{flex:1 1 100%;min-width:0;height:44px;border-radius:12px}
+  .toolbar select{flex:1 1 100%;min-width:0;height:42px;border-radius:10px}
+  .toolbar .dbx{flex:1 1 40%;min-width:0}
+  .toolbar button.btn.g{padding:7px 12px}
+  button.btn.addbtn{position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:12;height:52px;padding:0 20px;border-radius:18px;font-size:15px;font-weight:700;box-shadow:0 6px 18px rgba(12,32,52,.3)}
+  .tw:has(> table.mc){max-height:none;overflow:visible;border:0;border-radius:0;background:none}
+  table.mc,table.mc tbody{display:block;background:none;width:100%}
+  table.mc thead,table.mc tr.mh,table.mc th,table.mc td.mn{display:none}
+  table.mc tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 10px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;box-shadow:0 1px 2px rgba(12,32,52,.04)}
+  table.mc tr:hover td{background:none}
+  table.mc td{display:flex;gap:10px;grid-column:1/-1;border:0;padding:1px 0;font-size:14px;line-height:1.45;min-width:0;max-width:none;white-space:normal;background:none!important}
+  table.mc td::before{content:attr(data-l);flex:0 0 36%;max-width:140px;color:#5b6673;font-size:12.5px;line-height:1.6}
+  table.mc td>*{min-width:0}
+  table.mc td.mk{grid-column:1;font-weight:700;font-size:15.5px;align-self:center}
+  table.mc td.ms{grid-column:2;grid-row:1;justify-content:flex-end;align-self:center}
+  table.mc td.mk::before,table.mc td.ms::before,table.mc td.mact::before{display:none}
+  table.mc td.me{display:none}
+  table.mc td.mact{margin-top:6px;flex-wrap:wrap}
+  table.mc td .cl{-webkit-line-clamp:3;min-width:0}
+  table.mc .mno{color:#5b6673;font-weight:600}
+  table.mc a.tel{font-weight:700;color:#1d6b42;text-decoration:none;background:#E3F4EA;border-radius:8px;padding:2px 10px}
+  .pager{justify-content:center;flex-wrap:wrap}
+  .subnav{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px 12px;padding:0 12px 2px;scrollbar-width:none}
+  .subnav::-webkit-scrollbar{display:none}
+  .subnav button{flex:none;padding:7px 14px}
+  .k4{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .k2{grid-template-columns:minmax(0,1fr)}
+  .kpi .v{font-size:24px}
+  .card{padding:12px 14px}
+  .modal{padding:0;align-items:stretch;z-index:30}
+  .dlg{width:100%;min-height:100%;border-radius:0;display:flex;flex-direction:column}
+  .dlg .hd{position:sticky;top:0;z-index:2;padding:12px 14px}
+  .dlg .bd{flex:1;max-height:none;padding:12px}
+  .dlg .ft{position:sticky;bottom:0;z-index:2;background:#fff;flex-wrap:wrap;padding:10px 12px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -4px 16px rgba(12,32,52,.08)}
+  .dlg .ft .btn{min-height:44px;flex:1 1 auto}
+  .fg{grid-template-columns:minmax(0,1fr);gap:10px}
+  fieldset{padding:10px}
+  .fg input,.fg select,.fg textarea{min-height:44px;border-radius:10px}
+}
 </style>
 </head>
 <body>
@@ -892,18 +956,31 @@ function sbRender(tabs){const known={};SB_GRP.forEach(g=>g[1].forEach(k=>known[k
   const grp=SB_GRP.map(g=>[g[0],tabs.filter(t=>g[1].includes(t[0])).sort((a,b)=>g[1].indexOf(a[0])-g[1].indexOf(b[0]))]);
   const other=tabs.filter(t=>!known[t[0]]);if(other.length)grp[1][1]=grp[1][1].concat(other);
   const btn=t=>`<button data-k="${t[0]}" title="${esc(t[1])}" onclick="go('${t[0]}');sbClose()"><svg viewBox="0 0 24 24">${SB_ICO[t[0]]||SB_ICO._}</svg><span>${esc(t[1])}</span></button>`;
-  $('#nav').innerHTML=grp.filter(g=>g[1].length).map(g=>`<div class="sbg">${esc(g[0])}</div>`+g[1].map(btn).join('')).join('');
+  $('#nav').innerHTML=`<div class="sbme"><b>${esc(BOOT.user.display)}</b><span>${esc(BOOT.user.role)}</span><button type="button" onclick="logout()">ออกจากระบบ</button></div>`+grp.filter(g=>g[1].length).map(g=>`<div class="sbg">${esc(g[0])}</div>`+g[1].map(btn).join('')).join('');
+  bnavRender(tabs);
   document.body.classList.add('app');let mn=false;try{mn=localStorage.getItem('cs_sbmin')==='1';}catch(e){}
   document.body.classList.toggle('sbmin',mn);sbHH();}
+/* แถบเมนูล่างบนมือถือ (จอแคบกว่า 900px) — ภาพรวม · นัดหมาย · SVO · ค้นหา · เมนู */
+function bnavRender(tabs){const has=k=>tabs.some(t=>t[0]===k);const I=(k,p)=>`<svg viewBox="0 0 24 24">${p||SB_ICO[k]||SB_ICO._}</svg>`;
+  const it=[];if(has('DASH'))it.push(['DASH','ภาพรวม',`go('DASH')`]);if(has('SCHED'))it.push(['SCHED','นัดหมาย',`go('SCHED')`]);
+  if(has('SVO')){it.push(['SVO','SVO',`go('SVO')`]);it.push(['_Q','ค้นหา',`bnavSearch()`,'<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>']);}
+  tabs.filter(t=>!['DASH','SCHED','SVO','HELP'].includes(t[0])).slice(0,Math.max(0,4-it.length)).forEach(t=>it.push([t[0],t[1],`go('${t[0]}')`]));
+  it.push(['_M','เมนู',`bnavMenu()`,'<path d="M4 7h16M4 12h16M4 17h16"/>']);
+  let b=$('#bnav');if(!b){document.body.insertAdjacentHTML('beforeend','<div id="bnav" role="navigation" aria-label="เมนูหลัก"></div>');b=$('#bnav');}
+  b.style.gridTemplateColumns=`repeat(${it.length},minmax(0,1fr))`;
+  b.innerHTML=it.map(x=>`<button type="button" data-k="${x[0]}" onclick="sbClose();${x[2]}">${I(x[0],x[3])}<span>${esc(x[1].length>12?x[1].slice(0,11)+'…':x[1])}</span></button>`).join('');}
+function bnavOn(k){document.querySelectorAll('#bnav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k||(b.dataset.k==='_M'&&document.body.classList.contains('sbopen'))));}
+function bnavSearch(){if(CUR.mod!=='SVO')go('SVO');setTimeout(()=>{const q=$('#q');if(q){q.focus();q.scrollIntoView({block:'center'});}bnavOn('_Q');},60);}
+function bnavMenu(){document.body.classList.add('sbopen');bnavOn('_M');}
 function sbHH(){const h=document.querySelector('header');if(h)document.documentElement.style.setProperty('--hh',h.offsetHeight+'px');}
 function sbMobile(){return window.matchMedia('(max-width:900px)').matches;}
 function sbToggle(){const b=document.body;if(sbMobile()){b.classList.toggle('sbopen');return;}
   const mn=!b.classList.contains('sbmin');b.classList.toggle('sbmin',mn);try{localStorage.setItem('cs_sbmin',mn?'1':'0');}catch(e){}
   setTimeout(()=>window.dispatchEvent(new Event('resize')),220);}
-function sbClose(){document.body.classList.remove('sbopen');}
+function sbClose(){document.body.classList.remove('sbopen');if(window.CUR)bnavOn(CUR.mod);}
 window.addEventListener('resize',()=>{sbHH();if(!sbMobile())sbClose();});
 function go(k,sub){CUR={mod:k,page:1,size:50,q:'',status:k==='SVO'?'__OPEN__':'',from:'',to:''};
-  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));bnavOn(k);if(sbMobile())window.scrollTo(0,0);
   pgHead(k);
   if(k==='DASH')return dash(false,sub||'OV'); if(k==='SCHED')return sched();if(k==='FAC')return facPage();if(k==='HELP')return manual();if(k==='BANNER')return bannerPage();if(k==='COMM')return commPage();if(k==='COMMDOC')return commDocPage(); listView();}
 
@@ -1370,8 +1447,8 @@ function manual(){$('#view').innerHTML='<div class="card manual" id="manualBox">
 /* ---------- schedule (Check SVO) ---------- */
 function sched(date){date=date||BOOT.today;
   $('#view').innerHTML=`<div class="toolbar"><b>วันที่นัดรับและนัดส่ง</b><input type="date" id="sd" value="${date}" onchange="sched(this.value)"><button class="btn g" onclick="window.print()">พิมพ์</button></div><div id="sbody" class="loading">กำลังโหลด…</div>`;
-  run('getSchedule',date).then(r=>{const tb=(arr,trCol,trHead)=>arr.length?`<div class="tw" style="max-height:none"><table><tr><th>#</th><th>SVO</th><th>ลูกค้า</th><th>เบอร์</th><th>จังหวัด</th><th>แบรนด์/ขนาด</th><th>ระดับ</th><th>สำรอง</th><th>${trHead}</th><th>หมายเหตุ</th></tr>
-    ${arr.map((x,i)=>`<tr onclick="openRec('SVO','${esc(x.key||x.svo)}')"><td>${i+1}</td><td>${esc(x.svo)}${trCol==='trOut'&&x.st&&x.st!=='รอเก็บสินค้า'?'<br>'+pill(x.st):''}</td><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.prov)}</td><td>${esc(x.brand)} ${esc(x.size)}</td><td>${esc(x.level)}</td><td>${esc(x.spare)}</td><td>${esc(x[trCol])}</td><td>${esc(x.note)}</td></tr>`).join('')}</table></div>`:'<div class="muted">ไม่มีนัด</div>';
+  run('getSchedule',date).then(r=>{const tb=(arr,trCol,trHead)=>arr.length?`<div class="tw" style="max-height:none"><table class="mc"><tr class="mh"><th>#</th><th>SVO</th><th>ลูกค้า</th><th>เบอร์</th><th>จังหวัด</th><th>แบรนด์/ขนาด</th><th>ระดับ</th><th>สำรอง</th><th>${trHead}</th><th>หมายเหตุ</th></tr>
+    ${arr.map((x,i)=>{const L=(l,v,c)=>`<td class="${c||''}${v===''||v==null?' me':''}" data-l="${l}">${v==null?'':v}</td>`,tel=String(x.phone||'').replace(/[^\d+]/g,'');return `<tr onclick="openRec('SVO','${esc(x.key||x.svo)}')"><td class="mn">${i+1}</td><td class="mk" data-l="SVO"><span class="mno">${i+1}.</span> ${esc(x.svo)}${trCol==='trOut'&&x.st&&x.st!=='รอเก็บสินค้า'?'<br>'+pill(x.st):''}</td>${L('ลูกค้า',esc(x.name))}${L('เบอร์',tel?`<a class="tel" href="tel:${esc(tel)}" onclick="event.stopPropagation()">${esc(x.phone)}</a>`:esc(x.phone))}${L('จังหวัด',esc(x.prov))}${L('แบรนด์/ขนาด',(esc(x.brand)+' '+esc(x.size)).trim())}${L('ระดับ',esc(x.level))}${L('สำรอง',esc(x.spare))}${L(trHead,esc(x[trCol]))}${L('หมายเหตุ',esc(x.note))}</tr>`;}).join('')}</table></div>`:'<div class="muted">ไม่มีนัด</div>';
     $('#sbody').className='';$('#sbody').innerHTML=`<div class="grid"><div class="card"><h3>รับที่นอนเคลม (${r.pick.length})</h3>${tb(r.pick,'trOut','TR ส่งที่นอนสำรอง')}</div><div class="card"><h3>ส่งที่นอนคืน (${r.deliv.length})</h3>${tb(r.deliv,'trIn','TR รับกลับที่นอนสำรอง')}</div></div>`;});}
 
 /* ---------- list view ---------- */
@@ -1395,7 +1472,7 @@ function listView(){const M=BOOT.modules[CUR.mod];
     <button class="btn g" onclick="exportCsv()">Export CSV</button>
     ${CUR.mod==='REFUND'?rfBar():''}
     ${AN_MODS.indexOf(CUR.mod)>=0?`<button class="btn g" onclick="anOpen(CUR.mod)">แดชบอร์ด</button>`:''}
-    ${canWrite(CUR.mod)?`<button class="btn" onclick="newRec()">+ เพิ่ม${esc(M.title)}</button>`:''}
+    ${canWrite(CUR.mod)?`<button class="btn addbtn" onclick="newRec()">+ เพิ่ม${esc(M.title)}</button>`:''}
   </div>${CUR.mod==='REFUND'?'<div id="rfNote"></div>':''}<div id="lbody" class="loading">กำลังโหลดข้อมูล…</div>`;
   if(stF)$('#st').value=CUR.status;
   let tm;$('#q').addEventListener('input',()=>{clearTimeout(tm);tm=setTimeout(applyF,120);});
@@ -1433,8 +1510,8 @@ function renderList(){const M=BOOT.modules[CUR.mod],d=DATA[CUR.mod];if(!d||!$('#
   $('#lbody').className='';
   if(CUR.mod==='REFUND')rfNote(d);
   $('#lbody').innerHTML=`<div class="muted" style="margin-bottom:6px">พบ ${idx.length.toLocaleString()} รายการ${M.amountField?` · รวม ${esc(M.amountField)} ฿${money(sum)}`:''}</div>
-  <div class="tw"><table><thead><tr>${urv?`<th>${CUR.mod==='MEMO'?'สถานะ':'สถานะงาน'}</th>`:''}${show.map(h=>`<th>${esc(h)}</th>`).join('')}${spare?'<th>ดำเนินการ</th>':''}</tr></thead><tbody>
-  ${slice.map(i=>{const r=d.rows[i],k=r[ci[M.key]];return `<tr data-k="${esc(k)}">${urv?`<td>${urCell(r)}</td>`:''}${show.map(h=>{const lc=LINKCOL[CUR.mod+'|'+h],lu=lc&&ci[lc]!=null?String(r[ci[lc]]||''):'';const c=(lu&&/^https?:/.test(lu)&&r[ci[h]])?`<a href="${esc(lu)}" target="_blank" onclick="event.stopPropagation()">${esc(r[ci[h]])}</a>`:cell(h,r[ci[h]],k);return NW[h]?`<td class="nw">${c}</td>`:`<td title="${esc(r[ci[h]])}"><div class="cl">${c}</div></td>`;}).join('')}${spare?`<td onclick="event.stopPropagation()">${spareBtns(rowObj(d,r))}</td>`:''}</tr>`;}).join('')||`<tr><td colspan="${show.length}" class="muted">ไม่พบข้อมูล</td></tr>`}
+  <div class="tw"><table class="mc"><thead><tr>${urv?`<th>${CUR.mod==='MEMO'?'สถานะ':'สถานะงาน'}</th>`:''}${show.map(h=>`<th>${esc(h)}</th>`).join('')}${spare?'<th>ดำเนินการ</th>':''}</tr></thead><tbody>
+  ${slice.map(i=>{const r=d.rows[i],k=r[ci[M.key]];return `<tr data-k="${esc(k)}">${urv?`<td class="ms">${urCell(r)}</td>`:''}${show.map((h,hi)=>{const lc=LINKCOL[CUR.mod+'|'+h],lu=lc&&ci[lc]!=null?String(r[ci[lc]]||''):'';const c=(lu&&/^https?:/.test(lu)&&r[ci[h]])?`<a href="${esc(lu)}" target="_blank" onclick="event.stopPropagation()">${esc(r[ci[h]])}</a>`:cell(h,r[ci[h]],k);const mc=(hi===0?' mk':'')+(!urv&&(h===M.statusField||h==='สถานะ')?' ms':'')+(c===''?' me':'');return NW[h]?`<td class="nw${mc}" data-l="${esc(h)}">${c}</td>`:`<td class="${mc.trim()}" data-l="${esc(h)}" title="${esc(r[ci[h]])}"><div class="cl">${c}</div></td>`;}).join('')}${spare?`<td class="mact" onclick="event.stopPropagation()">${spareBtns(rowObj(d,r))}</td>`:''}</tr>`;}).join('')||`<tr><td colspan="${show.length}" class="muted">ไม่พบข้อมูล</td></tr>`}
   </tbody></table></div>
   <div class="pager"><button class="btn g sm" ${CUR.page<=1?'disabled':''} onclick="CUR.page--;renderList()">‹ ก่อนหน้า</button> หน้า ${CUR.page} / ${pages} <button class="btn g sm" ${CUR.page>=pages?'disabled':''} onclick="CUR.page++;renderList()">ถัดไป ›</button></div>`;
   $('#lbody tbody').onclick=e=>{const tr=e.target.closest('tr[data-k]');if(tr)openRec(CUR.mod,tr.dataset.k);};}
