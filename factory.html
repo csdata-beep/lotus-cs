@@ -338,6 +338,8 @@ nav.side a.sx svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor
 .irft .sum{font-weight:700;border-radius:10px;padding:6px 10px}
 .irft .sum.pass{background:var(--ok-soft);color:var(--ok)}.irft .sum.fail{background:var(--bad-soft);color:var(--bad)}.irft .sum.inc{background:var(--warn-soft);color:var(--warn)}
 .irft .err{flex-basis:100%}
+.irst{font-size:12.5px;font-weight:600;color:var(--mut)}.irst.ok{color:var(--ok)}.irst.warn{color:var(--warn)}
+.irsaved{margin-bottom:8px;background:var(--ok-soft);color:var(--ink);padding:8px 10px;border-radius:10px}
 @media(max-width:1000px){.irb{grid-template-columns:1fr;overflow-y:auto;display:block}.irf{overflow:visible;margin-bottom:12px}.irp{overflow:hidden}}
 @media(max-width:520px){.irkv{grid-template-columns:110px 1fr}.irph{grid-template-columns:repeat(2,1fr)}.irb{padding:8px}.irp{padding:8px}.irft .btn{flex:1}}
 /* หน้า A4 ของเอกสาร */
@@ -469,6 +471,7 @@ nav.side a.sx svg{width:19px;height:19px;flex:none;fill:none;stroke:currentColor
 <li><b>รูป:</b> เลือกรูปขั้นซ่อม/QC ของเคสใส่เอกสารได้สูงสุด 4 รูป · กด "ถ่ายรูป / เลือกรูปเพิ่ม" เพื่อเพิ่มรูปใหม่ รูปจะบันทึกเข้าเคสขั้น QC ด้วย</li>
 <li><b>ผู้ลงนาม &amp; รูปแบบ:</b> ชื่อผู้ลงนาม · หัวกระดาษ (อัตโนมัติตามแบรนด์ / เลือกแบรนด์ / หัวกระดาษกลาง Lotus หรือ Bedgear) · ติ๊ก "แนบหน้า 2: กราฟเปรียบเทียบผลทดสอบ" ถ้าต้องการ</li>
 <li>แถบล่างแสดงผลรวม PASS / FAIL / ยังกรอกไม่ครบ · กด "ดาวน์โหลด PDF" เพื่อดูก่อนได้</li>
+<li><b>"บันทึกผล"</b> เก็บข้อมูลที่กรอกลงระบบ (ยังไม่ออกเอกสาร) · ปิดหน้า/ออกจากระบบแล้วกลับมาเปิดต่อได้ · QC คนอื่นเปิดเคสเดิมเห็นข้อมูลชุดเดียวกันและพิมพ์ได้ทันที · มุมขวาล่างบอกสถานะ "บันทึกแล้ว / ยังไม่ได้บันทึก" · ถ้ามีคนอื่นบันทึกทับไปก่อน ระบบจะไม่เขียนทับและแจ้งให้เปิดเอกสารใหม่ · QC ที่ดูอย่างเดียวกด "เปิดดู / พิมพ์เอกสาร" ได้แต่แก้ไม่ได้</li>
 <li>กด <b>"ออกเอกสาร &amp; แนบเข้าเคส"</b> ระบบสร้าง PDF แนบเข้าเคสขั้น "เอกสาร" แจ้งกลุ่ม LINE และขึ้นรอ CS โรงงานส่งลูกค้า · ถ้ามีรายการ FAIL ระบบถามยืนยันก่อน (กดออกเอกสารอีกครั้ง)</li>
 </ol>
 <p>มีเอกสารสำเร็จรูปจากที่อื่นแล้ว ใช้ปุ่ม "แนบไฟล์เองแทน" แนบ PDF/รูปได้ · ออกซ้ำ ระบบโหลดข้อมูลเดิมมาให้แก้ · ทุกฉบับมีเลข <b>Rev.</b> ท้ายหน้า และชื่อไฟล์ลงท้าย _R1, _R2 …</p>
@@ -671,6 +674,8 @@ function closeSheet(){const e=$('#sheet');if(e)e.remove();}
 function go(k){if(!pagesAllowed().some(p=>p[0]===k))k=pagesAllowed()[0][0];VIEW=k;try{sessionStorage.setItem('fac_view',k);}catch(e){}render();window.scrollTo(0,0);}
 function render(){if(!B)return;renderShell();const f={deliv:vDeliv,dcs:vDashCS,dqc:vDashQC,inb:vInb,send:vSend,back:vBack,wait:vWait,repair:vRepair,doc:vDoc,hdr:vHdr,all:vAll,flow:vFlow}[VIEW];$('#view').innerHTML=f();}
 const pill=c=>{const s=ST(c.stage);return `<span class="pill ${s.cls}">${s.t}</span>`};
+const docBtn=(c,label,cls)=>canE('QC')?`<button class="btn ${cls||''}" onclick="actDocIssue('${esc(c.key)}')">${label}</button>`:c.docDraft&&P.QC&&P.QC.see?`<button class="btn g ${cls&&/sm/.test(cls)?'sm':''}" onclick="actDocIssue('${esc(c.key)}')">เปิดดู / พิมพ์เอกสาร</button>`:`<button class="btn ${cls||''}" ${dis('QC')}>${label}</button>`;
+const draftPill=c=>c.docDraft&&['none','rejected','backlog'].includes(c.docSt)?`<span class="pill p-docok" title="บันทึกผลไว้แล้วโดย ${esc(c.docDraft)}">บันทึกผลไว้แล้ว</span>`:'';
 const docPill=c=>c.docSt==='backlog'?'<span class="pill p-doc" title="'+esc(c.docRej||'')+'">ขอเอกสารย้อนหลัง</span>':c.docSt==='rejected'?'<span class="pill p-bad" title="'+esc(c.docRej||'')+'">เอกสารถูกรีเจ็ค · รอออกใหม่</span>':!c.docReq?'':c.docSt==='sent'?'<span class="pill p-docok">ส่งเอกสารแล้ว</span>':c.docSt==='issued'?'<span class="pill p-doc">เอกสารรอส่งลูกค้า</span>':'<span class="pill p-doc">ลูกค้าขอเอกสาร</span>';
 const rwPill=c=>c.rework?`<span class="pill p-bad">ซ่อมซ้ำ ×${c.rework}</span>`:'';
 const head=(t,p,extra)=>`<div class="ph"><div><h2>${t}</h2><p>${p}</p></div><span class="sp"></span>${extra||''}<button class="btn g sm" onclick="reload(true)">รีเฟรช</button></div>`;
@@ -790,8 +795,8 @@ function vRepair(){const m=M();const l=m.rep.slice().sort((a,b)=>a.sentD-b.sentD
   `<div class="note">นับวันจาก "วันที่ส่งซ่อม" · เกิน ${B.late} วันขึ้นสีแดงและแจ้งเตือนในภาพรวม QC</div>`;}
 function vDoc(){const m=M();const waitQC=CASES.filter(c=>c.docReq&&!c.doneD&&c.docSt!=='rejected'&&c.docSt!=='backlog');const sent=CASES.filter(c=>c.docReq&&c.docSt==='sent');const t=T0();
   const rj=c=>docAdm()?`<button class="btn sm g" onclick="docRejectDlg(['${esc(c.key)}'])">รีเจ็ค</button>`:'';
-  const todo=c=>c.docSt==='backlog'?`<span class="pill p-doc" title="${esc(c.docRej||'')}">ขอย้อนหลัง</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ</button>`:c.docSt==='rejected'?`<span class="pill p-bad" title="${esc(c.docRej||'')}">รีเจ็ค: ${esc((c.docRej||'').slice(0,40))}</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารใหม่</button>`
-    :`<span class="pill p-done">ตรวจผ่าน ${dayDiff(c.doneD,t)} วันก่อน</span><button class="btn sm" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ</button>`;
+  const todo=c=>c.docSt==='backlog'?`<span class="pill p-doc" title="${esc(c.docRej||'')}">ขอย้อนหลัง</span>${draftPill(c)}${docBtn(c,'ออกเอกสารผลตรวจ','sm')}`:c.docSt==='rejected'?`<span class="pill p-bad" title="${esc(c.docRej||'')}">รีเจ็ค: ${esc((c.docRej||'').slice(0,40))}</span>${draftPill(c)}${docBtn(c,'ออกเอกสารใหม่','sm')}`
+    :`<span class="pill p-done">ตรวจผ่าน ${dayDiff(c.doneD,t)} วันก่อน</span>${draftPill(c)}${docBtn(c,'ออกเอกสารผลตรวจ','sm')}`;
   return head('รอเอกสารการตรวจสอบ','ลูกค้าที่ขอเอกสารผลตรวจ · QC ออกเอกสาร → CS โรงงานส่งให้ลูกค้า')+
   section('QC ต้องออกเอกสาร',m.docTodo.length,'ฉบับ',m.docTodo.slice().sort((a,b)=>(b.docSt!=='none')-(a.docSt!=='none')),c=>rowCase(c,todo(c)),'ไม่มีเอกสารค้างออก',m.docTodo.length?'var(--warn)':'')+
   section('ออกแล้ว · รอ CS ส่งลูกค้า',m.docIssued.length,'ฉบับ',m.docIssued,c=>rowCase(c,`<button class="btn sm g" ${dis('CS')} onclick="actDocSend('${esc(c.key)}')">บันทึกว่าส่งลูกค้าแล้ว</button>${rj(c)}`),'-')+
@@ -879,10 +884,10 @@ function renderDrawer(){const old=$('.ov');if(old)old.remove();if(!OPEN)return;
   const PR={PICKUP:['CS','actRecv','รับที่นอนเรียบร้อย'],RECV:['CS','actSend','ส่งซ่อม'],WAIT:['QC','actStart','รับเข้าซ่อม'],REPAIR:['QC','actFinish','ซ่อมเสร็จ · ตรวจ QC'],BACK:['CS','actBack','รับกลับเรียบร้อย']}[c.stage];
   const prim=PR&&P[PR[0]].see?`<button class="btn" ${dis(PR[0])} onclick="${PR[1]}('${esc(c.key)}')">${PR[2]}</button>`:'';
   const act=[];
-  if(c.docSt==='backlog'&&sideOn('QC'))act.push(`<button class="btn g" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ (ย้อนหลัง)</button>`);
-  if(c.docSt==='rejected'&&sideOn('QC'))act.push(`<button class="btn g" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารใหม่ (แทนฉบับที่รีเจ็ค)</button>`);
+  if(c.docSt==='backlog'&&sideOn('QC'))act.push(docBtn(c,'ออกเอกสารผลตรวจ (ย้อนหลัง)','g'));
+  if(c.docSt==='rejected'&&sideOn('QC'))act.push(docBtn(c,'ออกเอกสารใหม่ (แทนฉบับที่รีเจ็ค)','g'));
   if((c.docSt==='issued'||c.docSt==='sent')&&docAdm())act.push(`<button class="btn g" onclick="docRejectDlg(['${esc(c.key)}'])">รีเจ็คเอกสาร</button>`);
-  if(c.docReq&&c.doneD&&c.docSt==='none'&&sideOn('QC'))act.push(`<button class="btn g" ${dis('QC')} onclick="actDocIssue('${esc(c.key)}')">ออกเอกสารผลตรวจ</button>`);
+  if(c.docReq&&c.doneD&&c.docSt==='none'&&sideOn('QC'))act.push(docBtn(c,'ออกเอกสารผลตรวจ','g'));
   if(c.docReq&&c.docSt==='issued'&&sideOn('CS'))act.push(`<button class="btn g" ${dis('CS')} onclick="actDocSend('${esc(c.key)}')">ส่งเอกสารให้ลูกค้า</button>`);
   if(sideOn('CS')&&canE('CS')&&c.stage!=='OUT')act.push(`<button class="btn g" onclick="actDocReq('${esc(c.key)}',${c.docReq?'false':'true'})">${c.docReq?'ลูกค้าไม่ขอเอกสารแล้ว':'ลูกค้าขอเอกสารผลตรวจ'}</button>`);
   const upStages=upStagesFor(c);
@@ -1045,8 +1050,8 @@ function irState(){const ev=IR.tests.map(irEval);return ev.length&&ev.every(e=>e
 async function actDocIssue(key){const c=caseByKey(key);closeModal();
   $('#layer').insertAdjacentHTML('beforeend',`<div class="irv" id="irv" role="dialog" aria-label="ออกเอกสารผลตรวจสอบ"><div class="irh"><div><h2>ออกเอกสารผลตรวจสอบ · ${esc(c?c.svo:key)}</h2><div class="note">ข้อมูลลูกค้าและงานซ่อมดึงมาให้ · QC กรอกผลทดสอบ (TEST RESULT)</div></div><button class="x" onclick="irClose()" aria-label="ปิด">×</button></div>
    <div class="irb"><div class="irf" id="irf"><div class="note">กำลังโหลดข้อมูลเคส…</div></div><div class="irp" id="irp"><div class="irsc" id="irsc"></div></div></div>
-   <div class="irft"><button class="btn g" onclick="irClose();actDocIssueFile('${esc(key)}')">แนบไฟล์เองแทน</button><span style="flex:1"></span><span class="sum" id="irsum"></span><button class="btn g" id="irdl" disabled onclick="irDownload()">ดาวน์โหลด PDF</button><button class="btn" id="irok" disabled onclick="irIssue()">ออกเอกสาร &amp; แนบเข้าเคส</button><div class="err" id="irerr"></div></div></div>`);
-  try{const d=await call('facDocData',key);const sv=d.saved||{};
+   <div class="irft"><button class="btn g" id="irfile" onclick="irClose(true);actDocIssueFile('${esc(key)}')">แนบไฟล์เองแทน</button><span style="flex:1"></span><span class="irst" id="irst" role="status" aria-live="polite"></span><span class="sum" id="irsum"></span><button class="btn g" id="irsv" disabled onclick="irDraft()">บันทึกผล</button><button class="btn g" id="irdl" disabled onclick="irDownload()">ดาวน์โหลด PDF</button><button class="btn" id="irok" disabled onclick="irIssue()">ออกเอกสาร &amp; แนบเข้าเคส</button><div class="err" id="irerr"></div></div></div>`);
+  try{const d=await call('facDocData',key);const sv=(d.draft&&d.draft.data)||d.saved||{};
     IR={d,key,type:sv.type||IR_TYPE[d.type]||d.type||'',issue:sv.issue||irIssueEn(d.issue),wy:d.wy||sv.wy||'',
       s2a:sv.s2a??(d.assess||d.symptom||''),s2b:sv.s2b??(d.fix||''),s2c:sv.s2c??'-',tDate:sv.tDate||d.done||irToday(),tolF:sv.tolF??0.5,tolH:sv.tolH??0.5,
       tests:sv.tests||[{k:'firm',name:'Firmness (level)',i:'',r:''},{k:'height',name:'Height (Inch)',i:'',r:''},{k:'app',name:'Appearance',i:'Normal',r:'Normal'}],
@@ -1055,14 +1060,17 @@ async function actDocIssue(key){const c=caseByKey(key);closeModal();
     if(!sv.ph){const q=IR.ph.filter(p=>p.stage==='QC'),r=IR.ph.filter(p=>p.stage==='REPAIR');q.concat(r).slice(0,4).forEach(p=>p.on=true);}
     IR.hdrImg={};IR.hdrAuto='';if(IR.hdr.indexOf('c:')===0&&(d.hdrs||[]).indexOf(IR.hdr.slice(2))<0)IR.hdr='auto';
     IR.hdrP=Promise.all([call('facHdrImg',d.brand,false).then(r=>{if(IR&&IR.key===key){IR.hdrAuto=r&&r.b64?'data:'+r.mime+';base64,'+r.b64:'';}}).catch(()=>{}),irHdrLoad(IR.hdr)]).then(()=>{if(IR&&IR.key===key)irRender();});
-    irForm();irRender();$('#irdl').disabled=false;$('#irok').disabled=false;irThumbs();
+    IR.ver=d.draft?d.draft.ver:0;IR.ro=d.canEdit===false;IR.snap=irSave();IR.dirty=false;
+    irForm();irRender();$('#irdl').disabled=false;$('#irok').disabled=false;$('#irsv').disabled=false;irThumbs();
+    if(IR.ro){$('#irf').querySelectorAll('input,select,textarea,button').forEach(x=>x.disabled=true);['#irsv','#irok','#irfile'].forEach(q=>{const b=$(q);if(b)b.hidden=true;});}
+    irStatus();
   }catch(e){$('#irf').innerHTML=`<div class="err">${esc(e.message)}</div>`;}}
-function irClose(){const v=$('#irv');if(v&&!v.dataset.busy)v.remove();IR=null;}
+function irClose(force){const v=$('#irv');if(!v||v.dataset.busy)return;if(!force&&IR&&!IR.ro&&IR.dirty&&!confirm('มีข้อมูลที่ยังไม่ได้กด "บันทึกผล" — ปิดโดยไม่บันทึก?'))return;v.remove();IR=null;}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#irv')&&!$('.md'))irClose();});
 
 function irForm(){const d=IR.d;
   const s1=irSec1();
-  $('#irf').innerHTML=`${d.backlog?`<div class="note" style="margin-bottom:8px;background:var(--warn-soft);color:var(--warn);padding:8px 10px;border-radius:10px">ออกเอกสารย้อนหลัง: ${esc(d.backlog)} · ข้อมูลงานซ่อมอาจไม่ครบ ตรวจ/กรอกส่วนที่ 2-3 ให้ครบ และเลือกรูปให้ถูกต้อง</div>`:''}${d.rejWhy?`<div class="err" style="margin-bottom:8px">เอกสารฉบับที่ ${d.rev-1} ถูกรีเจ็ค: ${esc(d.rejWhy)} · ตรวจข้อมูลให้ครบแล้วออกฉบับที่ ${d.rev}</div>`:''}${d.saved?'<div class="note" style="margin-bottom:8px">เคยออกเอกสารนี้แล้ว · โหลดข้อมูลเดิมมาให้แก้ไข</div>':''}
+  $('#irf').innerHTML=`${d.backlog?`<div class="note" style="margin-bottom:8px;background:var(--warn-soft);color:var(--warn);padding:8px 10px;border-radius:10px">ออกเอกสารย้อนหลัง: ${esc(d.backlog)} · ข้อมูลงานซ่อมอาจไม่ครบ ตรวจ/กรอกส่วนที่ 2-3 ให้ครบ และเลือกรูปให้ถูกต้อง</div>`:''}${d.rejWhy?`<div class="err" style="margin-bottom:8px">เอกสารฉบับที่ ${d.rev-1} ถูกรีเจ็ค: ${esc(d.rejWhy)} · ตรวจข้อมูลให้ครบแล้วออกฉบับที่ ${d.rev}</div>`:''}${d.draft?`<div class="note irsaved">ข้อมูลที่บันทึกไว้ล่าสุดโดย <b>${esc(d.draft.by||'-')}</b> · ${esc(d.draft.at||'')} (บันทึกครั้งที่ ${d.draft.ver}) · โหลดมาให้ครบแล้ว${IR.ro?' · บัญชีนี้ดูและพิมพ์ได้อย่างเดียว':''}</div>`:d.saved?'<div class="note" style="margin-bottom:8px">เคยออกเอกสารนี้แล้ว · โหลดข้อมูลเดิมมาให้แก้ไข</div>':''}${IR.ro&&!d.draft?'<div class="note irsaved">บัญชีนี้ดูและพิมพ์ได้อย่างเดียว</div>':''}
   <fieldset><legend>ส่วนที่ 1 · ข้อมูลเคลม <span class="irtag a">ดึงจาก SVO</span></legend><div class="irkv" id="irkv">${irKv(s1)}</div>
    <div class="irg2"><div class="fld"><label>Product type (EN)</label><input data-s="type" value="${esc(IR.type)}"></div><div class="fld"><label>Warranty (ปี)</label><input type="number" data-s="wy" value="${esc(IR.wy)}"></div></div>
    <div class="fld"><label>Reported Issue (EN) <span class="note">· จาก "${esc(d.issue||'-')}"</span></label><input data-s="issue" value="${esc(IR.issue)}"></div></fieldset>
@@ -1172,7 +1180,7 @@ async function irPages(pdf){const d=IR.d,hsrc=irHdrSrc(),s1=irSec1();
   return p1+p2;}
 let IRT=0;
 function irRender(){clearTimeout(IRT);IRT=setTimeout(async()=>{if(!IR)return;const sc=$('#irsc');if(!sc)return;sc.innerHTML=await irPages(false);irFit();
-  const st=irState(),s=$('#irsum');s.className='sum '+st;s.textContent='ผลรวม: '+(st==='pass'?'PASS':st==='inc'?'ยังกรอกไม่ครบ':'FAIL');},60);}
+  irStatus();const st=irState(),s=$('#irsum');s.className='sum '+st;s.textContent='ผลรวม: '+(st==='pass'?'PASS':st==='inc'?'ยังกรอกไม่ครบ':'FAIL');},60);}
 function irFit(){const p=$('#irp'),sc=$('#irsc');if(!p||!sc)return;const k=Math.min(1,(p.clientWidth-(innerWidth<520?16:28))/794);
   sc.style.transform=`scale(${k})`;sc.style.height=(sc.scrollHeight*k)+'px';}
 window.addEventListener('resize',()=>{if($('#irv'))irFit();});
@@ -1192,11 +1200,26 @@ async function irPdf(){await irLibs();try{await IR.hdrP;await irHdrLoad(IR.hdr);
     return pdf.output('datauristring').split(',')[1];}finally{host.remove();}}
 function irSave(){return JSON.stringify({type:IR.type,issue:IR.issue,wy:IR.wy,s2a:IR.s2a,s2b:IR.s2b,s2c:IR.s2c,tDate:IR.tDate,tolF:IR.tolF,tolH:IR.tolH,tests:IR.tests,a:IR.a,hdr:IR.hdr,g:IR.g,ph:IR.ph.filter(p=>p.on).map(p=>p.fid)});}
 const irName=()=>String(IR.d.svo||IR.key).replace(/[^\w-]/g,'_')+'_InspectionReport'+((IR.d.rev||1)>1?'_R'+IR.d.rev:'')+'.pdf';
-async function irBusy(on,txt){const v=$('#irv');if(!v)return;if(on)v.dataset.busy='1';else delete v.dataset.busy;['#irdl','#irok'].forEach(s=>{const b=$(s);if(b){b.disabled=on;if(on&&s==='#irok')b.dataset.t=b.textContent;if(on&&s==='#irok'&&txt)b.textContent=txt;if(!on&&b.dataset.t){b.textContent=b.dataset.t;}}});}
+async function irBusy(on,txt){const v=$('#irv');if(!v)return;if(on)v.dataset.busy='1';else delete v.dataset.busy;['#irdl','#irok','#irsv'].forEach(s=>{const b=$(s);if(b){b.disabled=on;if(on&&s==='#irok')b.dataset.t=b.textContent;if(on&&s==='#irok'&&txt)b.textContent=txt;if(!on&&b.dataset.t){b.textContent=b.dataset.t;}}});}
 async function irDownload(){$('#irerr').textContent='';if(IR&&IR.upBusy)return $('#irerr').textContent='รออัปโหลดรูปให้เสร็จก่อน';await irBusy(true,'กำลังสร้าง PDF…');
   try{const b64=await irPdf();const bin=atob(b64),arr=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
     const url=URL.createObjectURL(new Blob([arr],{type:'application/pdf'}));const a=document.createElement('a');a.href=url;a.download=irName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
   catch(e){$('#irerr').textContent=e.message||String(e);}finally{irBusy(false);}}
+/* บันทึกผล: เก็บข้อมูลที่กรอกลงฐานข้อมูล (ชีต FACTORY) · ใช้ร่วมกันทุกบัญชี · บันทึกซ้ำ = อัปเดตชุดเดิมของเคส */
+function irStatus(){const e=$('#irst');if(!e||!IR)return;if(!IR.ro&&!IR.saving)IR.dirty=irSave()!==IR.snap;
+  e.className='irst'+(IR.saving?'':IR.dirty?' warn':IR.ver?' ok':'');
+  e.textContent=IR.ro?'ดูอย่างเดียว':IR.saving?'กำลังบันทึก…':IR.dirty?'ยังไม่ได้บันทึก':IR.ver?('บันทึกแล้ว'+(IR.savedAt?' · '+IR.savedAt:'')):'ยังไม่เคยบันทึก';}
+async function irDraft(){if(!IR||IR.ro||IR.saving)return;const err=$('#irerr'),b=$('#irsv');err.textContent='';
+  if(IR.upBusy)return err.textContent='รออัปโหลดรูปให้เสร็จก่อน';
+  const key=IR.key,data=irSave();IR.saving=true;if(b){b.disabled=true;b.textContent='กำลังบันทึก…';}irStatus();
+  try{const r=await call('facDocDraft',key,data,IR.ver||0);if(!IR||IR.key!==key)return;
+    if(!r||!r.ok||!r.ver)throw new Error('เซิร์ฟเวอร์ไม่ยืนยันการบันทึก');
+    IR.ver=r.ver;IR.snap=data;IR.savedAt=r.at;IR.dirty=irSave()!==IR.snap;toast('บันทึกข้อมูลเรียบร้อยแล้ว');
+    const c=CASES.find(x=>x.key===key);if(c)c.docDraft=r.by;}
+  catch(e){let m=String(e&&e.message||e);if(/Failed to fetch|NetworkError|Load failed/i.test(m))m='เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ (ตรวจอินเทอร์เน็ต)';if(IR&&IR.key===key)IR.dirty=true;
+    err.textContent='บันทึกไม่สำเร็จ: '+m.replace(/^CONFLICT: /,'')+(/^CONFLICT/.test(m)?' · กด "ดาวน์โหลด PDF" เก็บไว้ หรือปิดแล้วเปิดเอกสารใหม่เพื่อดูข้อมูลล่าสุด':' · ลองกดบันทึกผลอีกครั้ง');
+    toast('บันทึกไม่สำเร็จ');}
+  finally{if(IR&&IR.key===key){IR.saving=false;if(b){b.disabled=false;b.textContent='บันทึกผล';}irStatus();}}}
 async function irIssue(){const err=$('#irerr');err.textContent='';
   if(IR.upBusy)return err.textContent='รออัปโหลดรูปให้เสร็จก่อน';
   if(!IR.tDate)return err.textContent='กรอก Test Date';
@@ -1208,7 +1231,7 @@ async function irIssue(){const err=$('#irerr');err.textContent='';
     const r=await call('facUpload',key,'DOC',irName(),'application/pdf',b64,'เอกสารผลตรวจ (Inspection Report)');
     await call('facAction',key,'docissue',{report:irSave()});
     if(r&&r.fid)call('facNotify',key,'DOC',[r.fid],'เอกสารผลตรวจ (Inspection Report)').catch(()=>{});
-    irBusy(false);irClose();toast('ออกเอกสารผลตรวจแล้ว · แนบ PDF เข้าเคส · รอ CS โรงงานส่งลูกค้า');await reload();if(OPEN===key)openCase(key);}
+    irBusy(false);irClose(true);toast('ออกเอกสารผลตรวจแล้ว · แนบ PDF เข้าเคส · รอ CS โรงงานส่งลูกค้า');await reload();if(OPEN===key)openCase(key);}
   catch(e){err.textContent=e.message||String(e);irBusy(false);}}
 
 
